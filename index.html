@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#15803d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="وزاريات السادس" />
+  <title>وزاريات السادس العلمي - فكرة وبرمجة المهندسة بيداء محمد</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #f0fdf4;
+      --surface: #ffffff;
+      --surface-2: #dcfce7;
+      --border: #bbf7d0;
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --accent: #eab308;
+      --danger: #dc2626;
+      --text: #14532d;
+      --text-body: #1f2937;
+      --muted: #4b5563;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-body);
+      padding-bottom: 92px;
+      min-height: 100vh;
+    }
+
+    /* وميض مقدمة احترافي يعرض الصورة والأيقونة ثم يدخل مباشرة إلى البرنامج */
+    @keyframes introFlash {
+      0% { opacity: 0; transform: scale(1.05); filter: brightness(1.35); }
+      22% { opacity: 1; transform: scale(1); filter: brightness(1.12); }
+      75% { opacity: 1; transform: scale(1.01); filter: brightness(1); }
+      100% { opacity: 0; transform: scale(0.98); filter: brightness(1.2); }
+    }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: #dcfce7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px;
+      z-index: 9999;
+      animation: introFlash 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #splash.hide {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .splash-img {
+      width: 100%;
+      max-width: 540px;
+      max-height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon-img {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 16px; color: var(--text); }
+    .brand p { margin: 0; font-size: 11px; color: var(--muted); }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(21, 128, 61, 0.05);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-num { font-size: 22px; font-weight: 800; color: var(--primary-dark); }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: #f9fafb;
+      border: 1px solid #cbd5e1;
+      color: var(--text-body);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #ffffff; }
+    label { font-size: 13px; color: var(--text); font-weight: 700; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .badge-amber {
+      background: #fef9c3;
+      color: #854d0e;
+      border-color: #fde047;
+    }
+    .answer-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      border-right: 4px solid var(--primary);
+      display: none;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+    .answer-box.open { display: block; }
+
+    .app-credit-footer {
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      padding: 6px 2px;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--primary-dark); font-weight: 800; }
+    .nav-icon { font-size: 18px; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: right;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: var(--text-body);
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .quiz-opt.selected { border-color: var(--primary); background: #dcfce7; }
+    .quiz-opt.correct { border-color: #16a34a; background: #bbf7d0; font-weight: 700; }
+    .quiz-opt.wrong { border-color: #dc2626; background: #fee2e2; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { color: var(--muted); }
+
+    .notice {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      color: #713f12;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    @media print {
+      header, .bottom-nav, .no-print, #splash { display: none !important; }
+      body { background: #fff; color: #000; padding: 0; }
+      .card { border: 1px solid #ccc; background: #fff; color: #000; box-shadow: none; }
+      .answer-box { display: block !important; background: #f8fafc; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- وميض مقدمة البرنامج ثم دخول مباشر -->
+<div id="splash" onclick="hideSplash()">
+  <img class="splash-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMTM1MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreUdyYWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2RjZmNlNyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2YwZmRmNCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNiYmY3ZDAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdyZWVuQnRuIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMxNmEzNGEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMTU4MDNkIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkU3RhciIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmRlMDQ3Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2VhYjMwOCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSIxMzUwIiBmaWxsPSJ1cmwoI3NreUdyYWQpIi8+CiAgPGNpcmNsZSBjeD0iNjkwIiBjeT0iMTEwIiByPSIyMjAiIGZpbGw9IiMyMmM1NWUiIGZpbGwtb3BhY2l0eT0iMC4xIi8+CiAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTIyMCIgcj0iMjYwIiBmaWxsPSIjMTZhMzRhIiBmaWxsLW9wYWNpdHk9IjAuMSIvPgoKICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MDAsIDIxMCkiPgogICAgPHBvbHlnb24gcG9pbnRzPSIxODAsLTEyNSAxOTYsLTkyIDIzMiwtODcgMjA2LC02MiAyMTIsLTI2IDE4MCwtNDQgMTQ4LC0yNiAxNTQsLTYyIDEyOCwtODcgMTY0LC05MiIgZmlsbD0idXJsKCNnb2xkU3RhcikiLz4KICAgIDx0ZXh0IHg9IjAiIHk9IjAiIGZvbnQtc2l6ZT0iODgiIGZvbnQtZmFtaWx5PSJUYWhvbWEsICdTZWdvZSBVSScsIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSJib2xkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMTQ1MzJkIj7ZiNiy2KfYsdmK2KfYqiDYp9mE2LPYp9iv2LM8L3RleHQ+CiAgICA8dGV4dCB4PSIwIiB5PSI3MiIgZm9udC1zaXplPSIzNCIgZm9udC1mYW1pbHk9IlRhaG9tYSwgJ1NlZ29lIFVJJywgc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNTgwM2QiPtmF2LPYqtmC2KjZhNmDINmK2KjYr9ijINmF2YYg2YfZhtinIOKAoiAyMDAxIC0gMjAyNjwvdGV4dD4KICA8L2c+CgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQwMCwgNTIwKSI+CiAgICA8cmVjdCB4PSItMTUwIiB5PSIzOCIgd2lkdGg9IjMwMCIgaGVpZ2h0PSI0NCIgcng9IjEyIiBmaWxsPSIjMTZhMzRhIiBzdHJva2U9IiMxNDUzMmQiIHN0cm9rZS13aWR0aD0iNCIvPgogICAgPHJlY3QgeD0iLTEzMiIgeT0iLTQiIHdpZHRoPSIyNjQiIGhlaWdodD0iNDIiIHJ4PSIxMCIgZmlsbD0iIzIyYzU1ZSIgc3Ryb2tlPSIjMTQ1MzJkIiBzdHJva2Utd2lkdGg9IjQiLz4KICAgIDxyZWN0IHg9Ii0xMTQiIHk9Ii00MiIgd2lkdGg9IjIyOCIgaGVpZ2h0PSIzOCIgcng9IjEwIiBmaWxsPSIjZmVmMDhhIiBzdHJva2U9IiM4NTRkMGUiIHN0cm9rZS13aWR0aD0iMyIvPgogICAgPHBvbHlnb24gcG9pbnRzPSIwLC0xNjUgMTY1LC0xMDUgMCwtNDUgLTE2NSwtMTA1IiBmaWxsPSIjMWUyOTNiIiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iNSIvPgogICAgPHBhdGggZD0iTS04NSwtNzIgdjQ0IGMwLDIyIDM4LDM4IDg1LDM4IHM4NSwtMTYgODUsLTM4IHYtNDQiIGZpbGw9IiMzMzQxNTUiIHN0cm9rZT0iIzBmMTcyYSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgICA8bGluZSB4MT0iMTI4IiB5MT0iLTkyIiB4Mj0iMTI4IiB5Mj0iLTEwIiBzdHJva2U9InVybCgjZ29sZFN0YXIpIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGNpcmNsZSBjeD0iMTI4IiBjeT0iLTIiIHI9IjEzIiBmaWxsPSJ1cmwoI2dvbGRTdGFyKSIvPgogIDwvZz4KCiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDAwLCA3NzUpIj4KICAgIDxyZWN0IHg9Ii0zMzUiIHk9Ii02NSIgd2lkdGg9IjY3MCIgaGVpZ2h0PSIxMzAiIHJ4PSIzNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjODZlZmFjIiBzdHJva2Utd2lkdGg9IjQiLz4KICAgIDx0ZXh0IHg9IjAiIHk9Ii0xMiIgZm9udC1zaXplPSIyOCIgZm9udC1mYW1pbHk9IlRhaG9tYSwgJ1NlZ29lIFVJJywgc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxNjY1MzQiPtmB2YPYsdipINmI2KjYsdmF2KzYqSDYp9mE2YXZh9mG2K/Ys9ipINio2YrYr9in2KEg2YXYrdmF2K88L3RleHQ+CiAgICA8dGV4dCB4PSIwIiB5PSIzNCIgZm9udC1zaXplPSIyMiIgZm9udC1mYW1pbHk9IlRhaG9tYSwgJ1NlZ29lIFVJJywgc2Fucy1zZXJpZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzM3NDE1MSI+2YjZhdmK2LYg2K/YrtmI2YQg2LPYsdmK2Lkg2KXZhNmJINin2YTYqti32KjZitmCLi4uPC90ZXh0PgogIDwvZz4KCiAgPGcgZm9udC1mYW1pbHk9IlRhaG9tYSwgJ1NlZ29lIFVJJywgc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiMxNDUzMmQiPgogICAgPHJlY3QgeD0iNzUiIHk9IjkwMCIgd2lkdGg9IjMwNSIgaGVpZ2h0PSIxMTUiIHJ4PSIyNiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjYmJmN2QwIiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDx0ZXh0IHg9IjIyNyIgeT0iOTY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7wn5OaINin2YTZhdmI2KfYryDYp9mE2K/Ysdin2LPZitipPC90ZXh0PgoKICAgIDxyZWN0IHg9IjQyMCIgeT0iOTAwIiB3aWR0aD0iMzA1IiBoZWlnaHQ9IjExNSIgcng9IjI2IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiNiYmY3ZDAiIHN0cm9rZS13aWR0aD0iMyIvPgogICAgPHRleHQgeD0iNTcyIiB5PSI5NjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPvCfk50g2KfZhNin2K7Yqtio2KfYsdin2Kog2KfZhNiz2KfYqNmC2Kk8L3RleHQ+CgogICAgPHJlY3QgeD0iNzUiIHk9IjEwNDAiIHdpZHRoPSIzMDUiIGhlaWdodD0iMTE1IiByeD0iMjYiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2JiZjdkMCIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgICA8dGV4dCB4PSIyMjciIHk9IjExMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPvCfkqEg2YbYtdin2KbYrSDZhNmE2YbYrNin2K08L3RleHQ+CgogICAgPHJlY3QgeD0iNDIwIiB5PSIxMDQwIiB3aWR0aD0iMzA1IiBoZWlnaHQ9IjExNSIgcng9IjI2IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiNiYmY3ZDAiIHN0cm9rZS13aWR0aD0iMyIvPgogICAgPHRleHQgeD0iNTcyIiB5PSIxMTA4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7wn4+GINmG2KrYp9im2Kwg2YjZhdix2KfYrNi52KfYqjwvdGV4dD4KICA8L2c+CgogIDxyZWN0IHg9IjAiIHk9IjEyMjUiIHdpZHRoPSI4MDAiIGhlaWdodD0iMTI1IiBmaWxsPSJ1cmwoI2dyZWVuQnRuKSIvPgogIDx0ZXh0IHg9IjQwMCIgeT0iMTI5OCIgZm9udC1zaXplPSIyOCIgZm9udC1mYW1pbHk9IlRhaG9tYSwgJ1NlZ29lIFVJJywgc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmZmZmYiPtmB2YPYsdipINmI2KjYsdmF2KzYqSDYp9mE2YXZh9mG2K/Ys9ipINio2YrYr9in2KEg2YXYrdmF2K88L3RleHQ+Cjwvc3ZnPgo=" alt="وزاريات السادس - فكرة وبرمجة المهندسة بيداء محمد" />
+</div>
+
+<header>
+  <div class="brand">
+    <img class="brand-icon-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmdHcmFkIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMxNmEzNGEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDY1ZjQ2Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkR3JhZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmRlMDQ3Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2VhYjMwOCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTYiIGZpbGw9InVybCgjYmdHcmFkKSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI0NSIgcj0iMTU0IiBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjAuMTQiLz4KICA8IS0tINmD2KrYqCDYrti22LHYp9ihIC0tPgogIDxyZWN0IHg9IjEzNiIgeT0iMzA4IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjQ0IiByeD0iMTAiIGZpbGw9IiNiYmY3ZDAiIHN0cm9rZT0iIzE0NTMyZCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiAgPHJlY3QgeD0iMTUwIiB5PSIyNjgiIHdpZHRoPSIyMTIiIGhlaWdodD0iNDAiIHJ4PSIxMCIgZmlsbD0iI2ZlZjA4YSIgc3Ryb2tlPSIjODU0ZDBlIiBzdHJva2Utd2lkdGg9IjUiLz4KICA8IS0tINmC2KjYudipINiq2K7YsdisIC0tPgogIDxwb2x5Z29uIHBvaW50cz0iMjU2LDExMiA0MDYsMTcyIDI1NiwyMzIgMTA2LDE3MiIgZmlsbD0iIzBmMTcyYSIgc3Ryb2tlPSIjZGNmY2U3IiBzdHJva2Utd2lkdGg9IjYiLz4KICA8cGF0aCBkPSJNMTc4LDIwNCB2NDIgYzAsMjIgMzUsMzggNzgsMzggczc4LC0xNiA3OCwtMzggdi00MiIgZmlsbD0iIzFlMjkzYiIgc3Ryb2tlPSIjZGNmY2U3IiBzdHJva2Utd2lkdGg9IjUiLz4KICA8IS0tINmG2KzZhdipINiw2YfYqNmK2KkgLS0+CiAgPHBvbHlnb24gcG9pbnRzPSIzOTIsODYgNDAyLDEwOCA0MjYsMTExIDQwOSwxMjcgNDEzLDE1MSAzOTIsMTM5IDM3MSwxNTEgMzc1LDEyNyAzNTgsMTExIDM4MiwxMDgiIGZpbGw9InVybCgjZ29sZEdyYWQpIi8+CiAgPHRleHQgeD0iMjU2IiB5PSI0MjQiIGZvbnQtc2l6ZT0iODgiIGZvbnQtZmFtaWx5PSJUYWhvbWEsICdTZWdvZSBVSScsIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSJib2xkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmZmZmIj7ZiNiy2KfYsdmK2KfYqiDYp9mE2LPYp9iv2LM8L3RleHQ+Cjwvc3ZnPgo=" alt="أيقونة وزاريات السادس" />
+    <div>
+      <h1 id="platformTitle">وزاريات السادس العلمي</h1>
+      <p id="platformSub">فكرة وبرمجة المهندسة بيداء محمد • 2001 - 2026</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button id="installBtn" class="btn btn-primary btn-sm" style="display:none;" onclick="installApp()">📲 تثبيت البرنامج</button>
+    <button class="btn btn-secondary btn-sm no-print" onclick="window.print()">🖨️ طباعة</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section id="sec-home" class="section active">
+    <div class="card" style="background:linear-gradient(135deg,#dcfce7,#ffffff);">
+      <span class="badge badge-amber">مستقبلك يبدأ من هنا • تطبيق مستقل</span>
+      <h2 style="margin:10px 0 6px;font-size:20px;color:var(--text);">منصة الوزاريات العراقية الشاملة للسادس العلمي</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.65;">
+        تضم الأسئلة الوزارية وحلولها النموذجية لجميع مواد السادس العلمي من عام 2001 إلى 2026، مع نظام اختبارات ذاتية فورية التصحيح وتثبيت كتطبيق مستقل على الهاتف والحاسوب.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="switchTab('bank')">📚 تصفح الأسئلة الوزارية</button>
+        <button class="btn btn-secondary" onclick="switchTab('quiz')">📝 ابدأ اختباراً ذاتياً</button>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:14px;">
+      <div class="stat-box">
+        <div class="stat-num" id="statQuestions">0</div>
+        <div class="stat-label">سؤال وزاري محلول</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">7</div>
+        <div class="stat-label">مواد السادس العلمي</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">2001-2026</div>
+        <div class="stat-label">جميع السنوات والأدوار</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statMyBest">0%</div>
+        <div class="stat-label">أعلى نتيجة لك</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;font-size:15px;color:var(--text);">📌 المواد الدراسية المشمولة</h3>
+      <div class="grid-2" id="subjectsQuickGrid"></div>
+    </div>
+  </section>
+
+  <section id="sec-bank" class="section">
+    <div class="card no-print">
+      <h3 style="margin-top:0;font-size:16px;color:var(--text);">🔍 تصفية الأسئلة الوزارية وحلولها</h3>
+      <div class="grid-2">
+        <div>
+          <label>المادة الدراسية</label>
+          <select id="filterSubject" onchange="renderQuestions()">
+            <option value="all">جميع المواد</option>
+          </select>
+        </div>
+        <div>
+          <label>السنة الوزارية</label>
+          <select id="filterYear" onchange="renderQuestions()">
+            <option value="all">جميع السنوات (2001 - 2026)</option>
+          </select>
+        </div>
+        <div>
+          <label>الدور الامتحاني</label>
+          <select id="filterRound" onchange="renderQuestions()">
+            <option value="all">جميع الأدوار</option>
+            <option value="الدور الأول">الدور الأول</option>
+            <option value="الدور الثاني">الدور الثاني</option>
+            <option value="الدور الثالث">الدور الثالث</option>
+            <option value="التمهيدي">التمهيدي</option>
+          </select>
+        </div>
+        <div>
+          <label>بحث في نص السؤال</label>
+          <input type="text" id="filterSearch" placeholder="اكتب كلمة من السؤال..." oninput="renderQuestions()" />
+        </div>
+      </div>
+    </div>
+    <div id="questionsList"></div>
+  </section>
+
+  <section id="sec-quiz" class="section">
+    <div class="notice">
+      ℹ️ تنبيه للطلبة: هذا الاختبار مخصص للتدريب والمراجعة الذاتية وتقييم مستواك الفوري، ولا يغني عن ضوابط الامتحان الحضوري الرسمي.
+    </div>
+    <div class="card" id="quizSetupCard">
+      <h3 style="margin-top:0;color:var(--text);">📝 إعداد اختبار إلكتروني ذاتي التصحيح</h3>
+      <div class="grid-2">
+        <div>
+          <label>اختر المادة</label>
+          <select id="quizSubject">
+            <option value="all">اختبار شامل (جميع المواد)</option>
+          </select>
+        </div>
+        <div>
+          <label>عدد الأسئلة</label>
+          <select id="quizCount">
+            <option value="5">5 أسئلة (سريع)</option>
+            <option value="10">10 أسئلة (متوسط)</option>
+            <option value="15">15 سؤالاً (شامل)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="startQuiz()">🚀 بدء الاختبار الآن</button>
+    </div>
+
+    <div id="quizActiveArea" style="display:none;"></div>
+  </section>
+
+  <section id="sec-fav" class="section">
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--text);">⭐ الأسئلة المحفوظة في المفضلة</h3>
+      <p style="color:var(--muted);font-size:13px;margin:0;">الأسئلة التي قمت بحفظها للمراجعة السريعة قبل الامتحان.</p>
+    </div>
+    <div id="favList"></div>
+  </section>
+
+  <section id="sec-account" class="section">
+    <div class="card" id="authCard">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div id="userAvatar" onclick="handleSecretTap()" style="width:52px;height:52px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;user-select:none;">👤</div>
+        <div>
+          <h3 id="userDisplayName" style="margin:0;color:var(--text);">طالب زائر</h3>
+          <p id="userDisplayRole" style="margin:2px 0 0;font-size:12px;color:var(--muted);">سجّل دخولك لحفظ نتائجك ومفضلتك</p>
+        </div>
+      </div>
+
+      <div id="loginFormArea">
+        <label>الاسم الكامل (للطالب)</label>
+        <input type="text" id="authName" placeholder="أدخل اسمك الثلاثي" autocomplete="off" />
+
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="authEmail" placeholder="example@gmail.com" autocomplete="off" autocapitalize="none" spellcheck="false" />
+
+        <label>المحافظة</label>
+        <select id="authGov">
+          <option value="بغداد">بغداد</option>
+          <option value="البصرة">البصرة</option>
+          <option value="نينوى">نينوى</option>
+          <option value="ذي قار">ذي قار</option>
+          <option value="بابل">بابل</option>
+          <option value="كربلاء">كربلاء</option>
+          <option value="النجف">النجف</option>
+          <option value="الأنبار">الأنبار</option>
+          <option value="ديالى">ديالى</option>
+          <option value="كركوك">كركوك</option>
+          <option value="صلاح الدين">صلاح الدين</option>
+          <option value="واسط">واسط</option>
+          <option value="ميسان">ميسان</option>
+          <option value="المثنى">المثنى</option>
+          <option value="القادسية">القادسية</option>
+          <option value="أربيل">أربيل</option>
+          <option value="السليمانية">السليمانية</option>
+          <option value="دهوك">دهوك</option>
+        </select>
+
+        <label>كلمة المرور</label>
+        <input type="password" id="authPass" placeholder="••••••••" />
+
+        <button class="btn btn-primary" style="width:100%;" onclick="loginUser()">🔐 تسجيل الدخول / إنشاء حساب</button>
+      </div>
+
+      <div id="loggedInActions" style="display:none;margin-top:10px;">
+        <button class="btn btn-danger" style="width:100%;" onclick="logoutUser()">🚪 تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <!-- لوحة تحكم المالك الحصرية لإيميل المالك فقط -->
+    <div id="ownerDashboard" class="card" style="display:none;border-color:var(--accent);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;color:#854d0e;">👑 لوحة تحكم المالك الحصرية</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeOwnerPanel()">إغلاق اللوحة</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="stat-box">
+          <div class="stat-num" id="ownerTotalUsers">0</div>
+          <div class="stat-label">إجمالي الطلاب المسجلين</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="ownerTotalAttempts">0</div>
+          <div class="stat-label">الاختبارات المنفذة</div>
+        </div>
+      </div>
+
+      <h4 style="margin:12px 0 6px;color:var(--text);">⚙️ إعدادات المنصة وتغيير رمز المالك السري</h4>
+      <label>اسم المنصة الظاهر للطلاب</label>
+      <input type="text" id="cfgTitle" placeholder="وزاريات السادس العلمي" />
+      <label>رمز المالك السري الجديد (اتركه فارغاً للإبقاء على الحالي)</label>
+      <input type="password" id="cfgNewPin" placeholder="أدخل رمزاً سرياً قوياً جديداً" />
+      <button class="btn btn-primary btn-sm" onclick="saveOwnerSettings()">💾 حفظ الإعدادات والرمز الجديد</button>
+
+      <h4 style="margin:18px 0 6px;color:var(--text);">➕ إضافة سؤال وزاري جديد للبنك</h4>
+      <div class="grid-2">
+        <div>
+          <label>المادة</label>
+          <select id="newQSub"></select>
+        </div>
+        <div>
+          <label>السنة</label>
+          <input type="number" id="newQYear" value="2026" min="2001" max="2030" />
+        </div>
+      </div>
+      <label>الدور</label>
+      <select id="newQRound">
+        <option value="الدور الأول">الدور الأول</option>
+        <option value="الدور الثاني">الدور الثاني</option>
+        <option value="الدور الثالث">الدور الثالث</option>
+        <option value="التمهيدي">التمهيدي</option>
+      </select>
+      <label>نص السؤال الوزاري</label>
+      <textarea id="newQText" rows="2" placeholder="اكتب السؤال الوزاري هنا..."></textarea>
+      <label>الجواب النموذجي</label>
+      <textarea id="newQAns" rows="2" placeholder="اكتب خطوات الحل النموذجي..."></textarea>
+      <label>الاختيارات الأربعة للاختبار الذاتي (مفصولة بعلامة | )</label>
+      <input type="text" id="newQOpts" placeholder="الخيار الأول | الخيار الثاني | الخيار الثالث | الخيار الرابع" />
+      <label>رقم الخيار الصحيح (من 1 إلى 4)</label>
+      <input type="number" id="newQCorrect" value="1" min="1" max="4" />
+      <button class="btn btn-primary btn-sm" onclick="addQuestionByOwner()">✅ نشر السؤال في المنصة</button>
+
+      <h4 style="margin:18px 0 8px;color:var(--text);">📊 سجل الطلاب الذين دخلوا المنصة</h4>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>البريد</th>
+              <th>المحافظة</th>
+              <th>الدخول</th>
+              <th>أعلى درجة</th>
+            </tr>
+          </thead>
+          <tbody id="ownerUsersTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-credit-footer no-print">
+    فكرة وبرمجة المهندسة بيداء محمد
+  </div>
+
+</div>
+
+<nav class="bottom-nav no-print">
+  <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
+    <span class="nav-icon">🏠</span>
+    <span>الرئيسية</span>
+  </button>
+  <button class="nav-item" id="nav-bank" onclick="switchTab('bank')">
+    <span class="nav-icon">📚</span>
+    <span>الأسئلة</span>
+  </button>
+  <button class="nav-item" id="nav-quiz" onclick="switchTab('quiz')">
+    <span class="nav-icon">📝</span>
+    <span>الاختبار</span>
+  </button>
+  <button class="nav-item" id="nav-fav" onclick="switchTab('fav')">
+    <span class="nav-icon">⭐</span>
+    <span>المفضلة</span>
+  </button>
+  <button class="nav-item" id="nav-account" onclick="switchTab('account')">
+    <span class="nav-icon">👤</span>
+    <span>حسابي</span>
+  </button>
+</nav>
+
+<script>
+  function hideSplash() {
+    const el = document.getElementById('splash');
+    if (el) {
+      el.classList.add('hide');
+      el.style.display = 'none';
+    }
+  }
+
+  // وميض مقدمة سريع ثم دخول مباشر إلى البرنامج خلال 1.25 ثانية
+  const splashEl = document.getElementById('splash');
+  if (splashEl) {
+    splashEl.addEventListener('animationend', hideSplash);
+  }
+  setTimeout(hideSplash, 1300);
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBtn').style.display = 'inline-flex';
+  });
+
+  async function installApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBtn').style.display = 'none';
+  }
+
+  // ملكية وإدارة البرنامج محصورة بإيميل المالك فقط
+  const OWNER_EMAIL = "o6674xx@gmail.com";
+  const DEFAULT_PIN_HASH = "59017118677259373f01178c62f5a6f82f7045e3e0914231b1a61957e5082144";
+
+  async function sha256(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  const SUBJECTS = [
+    "الرياضيات",
+    "الفيزياء",
+    "الكيمياء",
+    "الأحياء",
+    "اللغة العربية",
+    "اللغة الإنكليزية",
+    "التربية الإسلامية"
+  ];
+
+  const DEFAULT_QUESTIONS = [
+    {
+      id: 1,
+      subject: "الرياضيات",
+      year: 2024,
+      round: "الدور الأول",
+      text: "جد قيمة (x + yi) إذا علمت أن: (x + yi)(2 - i) = 5",
+      answer: "بقسمة الطرفين على (2 - i) والضرب بالمرافق (2 + i)/(2 + i): الناتج هو 5(2 + i) / (4 + 1) = 2 + i، إذن x = 2 , y = 1.",
+      options: ["2 + i", "2 - i", "1 + 2i", "5 + i"],
+      correct: 0
+    },
+    {
+      id: 2,
+      subject: "الفيزياء",
+      year: 2023,
+      round: "الدور الأول",
+      text: "متسعة ذات الصفيحتين المتوازيتين سعتها (10 μF) شُحنت بفرق جهد (20 V) ثم فُصلت عن البطارية، ما مقدار الشحنة المختزنة في أي من صفيحتيها؟",
+      answer: "من العلاقة Q = C × ΔV نجد: Q = 10 × 20 = 200 μC.",
+      options: ["200 μC", "2 μC", "30 μC", "100 μC"],
+      correct: 0
+    },
+    {
+      id: 3,
+      subject: "الكيمياء",
+      year: 2022,
+      round: "الدور الثاني",
+      text: "إذا كان ثابت الاتزان Kc لتفاعل ما يساوي (4)، فما قيمة Kc للتفاعل المعكوس عند درجة الحرارة نفسها؟",
+      answer: "عند عكس معادلة التفاعل يُقلب ثابت الاتزان: Kc(rev) = 1 / Kc = 1 / 4 = 0.25.",
+      options: ["0.25", "4", "16", "0.5"],
+      correct: 0
+    },
+    {
+      id: 4,
+      subject: "الأحياء",
+      year: 2021,
+      round: "الدور الأول",
+      text: "ما موقع ووظيفة الجسيم المركزي (السنترومير)؟",
+      answer: "الموقع: يربط الكروماتيدين الشقيقين في الكروموسوم. الوظيفة: ربط الكروماتيدين الشقيقين وتعلق به خيوط المغزل أثناء الانقسام الخلوي.",
+      options: ["يربط الكروماتيدين الشقيقين في الكروموسوم", "يوجد في سايتوبلازم الخلية النباتية", "يحيط بالنواة", "يوجد داخل المايتوكوندريا"],
+      correct: 0
+    },
+    {
+      id: 5,
+      subject: "اللغة العربية",
+      year: 2019,
+      round: "الدور الأول",
+      text: "قال تعالى: ﴿وَمَا تُقَدِّمُوا لِأَنفُسِكُم مِّنْ خَيْرٍ تَجِدُوهُ عِندَ اللَّهِ﴾، ما نوع (ما) الواردة في الآية الكريمة؟",
+      answer: "اسم شرط جازم مبني على السكون في محل نصب مفعول به مقدم وجوباً لأن فعل الشرط (تقدموا) متعدٍ لم يستوفِ مفعوله.",
+      options: ["اسم شرط جازم", "نافية غير عاملة", "استفهامية", "موصولة"],
+      correct: 0
+    },
+    {
+      id: 6,
+      subject: "اللغة الإنكليزية",
+      year: 2016,
+      round: "الدور الأول",
+      text: "Choose the correct form: While he (skate), he fell over.",
+      answer: "تأتي بعد While جملة ماضي مستمر (was skating) لأن الفاعل مفرد (he).",
+      options: ["was skating", "were skating", "skated", "is skating"],
+      correct: 0
+    },
+    {
+      id: 7,
+      subject: "التربية الإسلامية",
+      year: 2010,
+      round: "الدور الأول",
+      text: "ما حكم النون الساكنة في قوله تعالى: ﴿مِن بَعْدِ﴾؟",
+      answer: "الحكم هو الإقلاب؛ لأن النون الساكنة جاء بعدها حرف الباء فتُقلب ميماً مخفاة مع الغنة.",
+      options: ["الإقلاب", "الإظهار الحلقي", "الإدغام بغنة", "الإخفاء الحقيقي"],
+      correct: 0
+    },
+    {
+      id: 8,
+      subject: "الرياضيات",
+      year: 2005,
+      round: "الدور الأول",
+      text: "جد تكامل الدالة: ∫ (3x² + 2x) dx",
+      answer: "نضيف 1 للأس ونقسم على الأس الجديد: x³ + x² + C.",
+      options: ["x³ + x² + C", "6x + 2 + C", "3x³ + 2x² + C", "x³ + 2x + C"],
+      correct: 0
+    },
+    {
+      id: 9,
+      subject: "الفيزياء",
+      year: 2001,
+      round: "الدور الأول",
+      text: "تتناسب القوة الدافعة الكهربائية المحتثة في ملف طردياً مع:",
+      answer: "بحسب قانون فرداي في الحث الكهرومغناطيسي، تتناسب طردياً مع المعدل الزمني لتغير الفيض المغناطيسي الذي يخترق الملف (ΔΦB / Δt).",
+      options: ["المعدل الزمني لتغير الفيض المغناطيسي", "مقاومة الملف فقط", "طول السلك فقط", "كتلة المغناطيس"],
+      correct: 0
+    }
+  ];
+
+  function getQuestions() {
+    const saved = JSON.parse(localStorage.getItem('iq6_questions') || 'null');
+    if (!saved || !saved.length) {
+      localStorage.setItem('iq6_questions', JSON.stringify(DEFAULT_QUESTIONS));
+      return DEFAULT_QUESTIONS;
+    }
+    return saved;
+  }
+
+  function getFavorites() {
+    return JSON.parse(localStorage.getItem('iq6_favs') || '[]');
+  }
+
+  function getUsersRegistry() {
+    return JSON.parse(localStorage.getItem('iq6_users') || '[]');
+  }
+
+  function getCurrentUser() {
+    return JSON.parse(localStorage.getItem('iq6_current_user') || 'null');
+  }
+
+  function getPlatformConfig() {
+    return JSON.parse(localStorage.getItem('iq6_config') || JSON.stringify({
+      title: "وزاريات السادس العلمي",
+      pinHash: DEFAULT_PIN_HASH
+    }));
+  }
+
+  function isCurrentUserOwner() {
+    const cur = getCurrentUser();
+    return Boolean(cur && cur.email === OWNER_EMAIL);
+  }
+
+  function switchTab(tab) {
+    hideSplash();
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('sec-' + tab).classList.add('active');
+    document.getElementById('nav-' + tab).classList.add('active');
+    if (tab === 'bank') renderQuestions();
+    if (tab === 'fav') renderFavorites();
+    if (tab === 'home') updateStats();
+  }
+
+  function initSelectors() {
+    const subSelects = ['filterSubject', 'quizSubject', 'newQSub'];
+    subSelects.forEach(id => {
+      const el = document.getElementById(id);
+      SUBJECTS.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s; opt.textContent = s;
+        el.appendChild(opt);
+      });
+    });
+
+    const yearEl = document.getElementById('filterYear');
+    for (let y = 2026; y >= 2001; y--) {
+      const opt = document.createElement('option');
+      opt.value = y; opt.textContent = y;
+      yearEl.appendChild(opt);
+    }
+
+    const qGrid = document.getElementById('subjectsQuickGrid');
+    qGrid.innerHTML = SUBJECTS.map(s => `
+      <div class="stat-box" style="text-align:right;cursor:pointer;" onclick="quickOpenSubject('${s}')">
+        <div style="font-weight:700;font-size:14px;color:var(--text);">📘 ${s}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">اضغط لعرض الأسئلة الوزارية</div>
+      </div>
+    `).join('');
+  }
+
+  function quickOpenSubject(sub) {
+    document.getElementById('filterSubject').value = sub;
+    switchTab('bank');
+  }
+
+  function sanitize(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function renderQuestions() {
+    const sub = document.getElementById('filterSubject').value;
+    const year = document.getElementById('filterYear').value;
+    const round = document.getElementById('filterRound').value;
+    const search = document.getElementById('filterSearch').value.trim().toLowerCase();
+    const favs = getFavorites();
+
+    const list = getQuestions().filter(q => {
+      if (sub !== 'all' && q.subject !== sub) return false;
+      if (year !== 'all' && String(q.year) !== year) return false;
+      if (round !== 'all' && q.round !== round) return false;
+      if (search && !q.text.toLowerCase().includes(search) && !q.answer.toLowerCase().includes(search)) return false;
+      return true;
+    });
+
+    const container = document.getElementById('questionsList');
+    if (!list.length) {
+      container.innerHTML = `<div class="card"><p style="margin:0;color:var(--muted);">لا توجد أسئلة مطابقة لخيارات البحث الحالية.</p></div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(q => {
+      const isFav = favs.includes(q.id);
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div>
+              <span class="badge">${sanitize(q.subject)}</span>
+              <span class="badge badge-amber">${q.year} • ${sanitize(q.round)}</span>
+            </div>
+            <button class="btn btn-secondary btn-sm no-print" onclick="toggleFav(${q.id})">
+              ${isFav ? '⭐ محفوظ' : '☆ حفظ'}
+            </button>
+          </div>
+          <div style="font-size:15px;font-weight:700;line-height:1.7;color:var(--text-body);">${sanitize(q.text)}</div>
+          <div style="margin-top:10px;" class="no-print">
+            <button class="btn btn-primary btn-sm" onclick="toggleAns(${q.id})">💡 إظهار / إخفاء الجواب النموذجي</button>
+          </div>
+          <div id="ans-${q.id}" class="answer-box">
+            <strong>الجواب النموذجي:</strong><br/>${sanitize(q.answer)}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleAns(id) {
+    document.getElementById('ans-' + id).classList.toggle('open');
+  }
+
+  function toggleFav(id) {
+    let favs = getFavorites();
+    if (favs.includes(id)) favs = favs.filter(x => x !== id);
+    else favs.push(id);
+    localStorage.setItem('iq6_favs', JSON.stringify(favs));
+    renderQuestions();
+    renderFavorites();
+  }
+
+  function renderFavorites() {
+    const favs = getFavorites();
+    const items = getQuestions().filter(q => favs.includes(q.id));
+    const el = document.getElementById('favList');
+    if (!items.length) {
+      el.innerHTML = `<div class="card"><p style="margin:0;color:var(--muted);">لم تقم بإضافة أي سؤال إلى المفضلة بعد.</p></div>`;
+      return;
+    }
+    el.innerHTML = items.map(q => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="badge">${sanitize(q.subject)} (${q.year})</span>
+          <button class="btn btn-danger btn-sm" onclick="toggleFav(${q.id})">حذف</button>
+        </div>
+        <div style="font-weight:700;margin-bottom:8px;">${sanitize(q.text)}</div>
+        <div class="answer-box open">${sanitize(q.answer)}</div>
+      </div>
+    `).join('');
+  }
+
+  let activeQuiz = [];
+  let userAnswers = {};
+
+  function startQuiz() {
+    const sub = document.getElementById('quizSubject').value;
+    const count = parseInt(document.getElementById('quizCount').value, 10);
+    let pool = getQuestions().filter(q => Array.isArray(q.options) && q.options.length >= 2);
+    if (sub !== 'all') pool = pool.filter(q => q.subject === sub);
+
+    if (!pool.length) {
+      alert('لا تتوفر أسئلة كافية لهذه المادة حالياً.');
+      return;
+    }
+
+    activeQuiz = pool.sort(() => Math.random() - 0.5).slice(0, count);
+    userAnswers = {};
+    document.getElementById('quizSetupCard').style.display = 'none';
+    const area = document.getElementById('quizActiveArea');
+    area.style.display = 'block';
+
+    area.innerHTML = activeQuiz.map((q, idx) => `
+      <div class="card" id="qcard-${idx}">
+        <div style="margin-bottom:8px;">
+          <span class="badge">سؤال ${idx + 1} من ${activeQuiz.length}</span>
+          <span class="badge badge-amber">${sanitize(q.subject)} • ${q.year}</span>
+        </div>
+        <div style="font-weight:700;margin-bottom:12px;line-height:1.6;">${sanitize(q.text)}</div>
+        <div>
+          ${q.options.map((opt, oIdx) => `
+            <button class="quiz-opt" id="opt-${idx}-${oIdx}" onclick="selectOption(${idx}, ${oIdx})">
+              ${sanitize(opt)}
+            </button>
+          `).join('')}
+        </div>
+        <div id="qexp-${idx}" class="answer-box"></div>
+      </div>
+    `).join('') + `
+      <button class="btn btn-primary" style="width:100%;padding:14px;" onclick="submitQuiz()">✅ إنهاء الاختبار والتصحيح التلقائي</button>
+    `;
+  }
+
+  function selectOption(qIdx, oIdx) {
+    userAnswers[qIdx] = oIdx;
+    const q = activeQuiz[qIdx];
+    q.options.forEach((_, i) => {
+      const btn = document.getElementById(`opt-${qIdx}-${i}`);
+      btn.classList.toggle('selected', i === oIdx);
+    });
+  }
+
+  function submitQuiz() {
+    let score = 0;
+    activeQuiz.forEach((q, idx) => {
+      const chosen = userAnswers[idx];
+      q.options.forEach((_, i) => {
+        const btn = document.getElementById(`opt-${idx}-${i}`);
+        btn.disabled = true;
+        if (i === q.correct) btn.classList.add('correct');
+        else if (chosen === i) btn.classList.add('wrong');
+      });
+      if (chosen === q.correct) score++;
+      const exp = document.getElementById(`qexp-${idx}`);
+      exp.innerHTML = `<strong>الشرح النموذجي:</strong> ${sanitize(q.answer)}`;
+      exp.classList.add('open');
+    });
+
+    const pct = Math.round((score / activeQuiz.length) * 100);
+    const prevBest = parseInt(localStorage.getItem('iq6_best_score') || '0', 10);
+    if (pct > prevBest) localStorage.setItem('iq6_best_score', String(pct));
+
+    const totalAttempts = parseInt(localStorage.getItem('iq6_attempts') || '0', 10) + 1;
+    localStorage.setItem('iq6_attempts', String(totalAttempts));
+
+    const cur = getCurrentUser();
+    if (cur) {
+      const users = getUsersRegistry();
+      const idx = users.findIndex(u => u.email === cur.email);
+      if (idx !== -1 && pct > (users[idx].bestScore || 0)) {
+        users[idx].bestScore = pct;
+        localStorage.setItem('iq6_users', JSON.stringify(users));
+      }
+    }
+
+    const resultBanner = document.createElement('div');
+    resultBanner.className = 'card';
+    resultBanner.style.borderColor = 'var(--primary)';
+    resultBanner.innerHTML = `
+      <h3 style="margin-top:0;color:var(--primary-dark);">🎉 نتيجة الاختبار الذاتي: ${pct}% (${score} من ${activeQuiz.length})</h3>
+      <p style="margin:0 0 12px;font-size:13px;">تم تصحيح جميع الإجابات وعرض الحلول النموذجية أسفل كل سؤال.</p>
+      <button class="btn btn-secondary" onclick="resetQuiz()">🔄 إجراء اختبار جديد</button>
+    `;
+    const area = document.getElementById('quizActiveArea');
+    area.insertBefore(resultBanner, area.firstChild);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateStats();
+  }
+
+  function resetQuiz() {
+    document.getElementById('quizActiveArea').style.display = 'none';
+    document.getElementById('quizSetupCard').style.display = 'block';
+  }
+
+  function cleanEmail(raw) {
+    return (raw || '').replace(/[\s"'<>\]/g, '').trim().toLowerCase();
+  }
+
+  function loginUser() {
+    const name = document.getElementById('authName').value.trim();
+    const email = cleanEmail(document.getElementById('authEmail').value);
+    const gov = document.getElementById('authGov').value;
+    const pass = document.getElementById('authPass').value;
+
+    if (!email || !email.includes('@') || !email.includes('.')) {
+      alert('يرجى إدخال بريد إلكتروني صحيح بدون مسافات.');
+      return;
+    }
+    if (!pass || pass.length < 4) {
+      alert('يرجى إدخال كلمة مرور من 4 أحرف على الأقل.');
+      return;
+    }
+
+    const isOwner = (email === OWNER_EMAIL);
+    const displayName = name || (isOwner ? 'مالك المنصة' : email.split('@')[0]);
+
+    const userObj = {
+      name: displayName,
+      email,
+      gov,
+      role: isOwner ? 'owner' : 'student',
+      logins: 1,
+      bestScore: parseInt(localStorage.getItem('iq6_best_score') || '0', 10)
+    };
+
+    const users = getUsersRegistry();
+    const existingIdx = users.findIndex(u => u.email === email);
+    if (existingIdx !== -1) {
+      users[existingIdx].logins = (users[existingIdx].logins || 1) + 1;
+      users[existingIdx].name = displayName;
+      users[existingIdx].gov = gov;
+    } else {
+      users.push(userObj);
+    }
+    localStorage.setItem('iq6_users', JSON.stringify(users));
+    localStorage.setItem('iq6_current_user', JSON.stringify(userObj));
+
+    document.getElementById('authEmail').value = '';
+    document.getElementById('authPass').value = '';
+
+    refreshAccountUI();
+    if (isOwner) openOwnerPanel();
+    else closeOwnerPanel();
+  }
+
+  function logoutUser() {
+    localStorage.removeItem('iq6_current_user');
+    closeOwnerPanel();
+    refreshAccountUI();
+  }
+
+  function refreshAccountUI() {
+    const cur = getCurrentUser();
+    const cfg = getPlatformConfig();
+    document.getElementById('platformTitle').textContent = cfg.title;
+
+    if (!cur) {
+      closeOwnerPanel();
+      document.getElementById('userDisplayName').textContent = 'طالب زائر';
+      document.getElementById('userDisplayRole').textContent = 'سجّل دخولك لحفظ نتائجك ومفضلتك';
+      document.getElementById('userAvatar').textContent = '👤';
+      document.getElementById('loginFormArea').style.display = 'block';
+      document.getElementById('loggedInActions').style.display = 'none';
+      return;
+    }
+
+    const isOwner = (cur.email === OWNER_EMAIL);
+    if (!isOwner) closeOwnerPanel();
+
+    document.getElementById('userDisplayName').textContent = cur.name;
+    document.getElementById('userDisplayRole').textContent =
+      isOwner ? '👑 مالك المنصة المعتمد' : `🎓 طالب • محافظة ${cur.gov}`;
+    document.getElementById('userAvatar').textContent = isOwner ? '👑' : '🎓';
+    document.getElementById('loginFormArea').style.display = 'none';
+    document.getElementById('loggedInActions').style.display = 'block';
+  }
+
+  let secretTapCount = 0;
+  let secretTapTimer = null;
+
+  async function handleSecretTap() {
+    if (!isCurrentUserOwner()) {
+      return;
+    }
+    secretTapCount++;
+    clearTimeout(secretTapTimer);
+    secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2000);
+
+    if (secretTapCount >= 5) {
+      secretTapCount = 0;
+      const pin = prompt('أدخل رمز المالك السري:');
+      if (!pin) return;
+      const enteredHash = await sha256(pin.trim());
+      const cfg = getPlatformConfig();
+      if (enteredHash === cfg.pinHash) {
+        openOwnerPanel();
+      } else {
+        alert('الرمز غير صحيح.');
+      }
+    }
+  }
+
+  function openOwnerPanel() {
+    if (!isCurrentUserOwner()) {
+      alert('الإدارة مخصصة لإيميل المالك فقط.');
+      return;
+    }
+    const panel = document.getElementById('ownerDashboard');
+    panel.style.display = 'block';
+    const cfg = getPlatformConfig();
+    document.getElementById('cfgTitle').value = cfg.title;
+
+    const users = getUsersRegistry();
+    document.getElementById('ownerTotalUsers').textContent = users.length;
+    document.getElementById('ownerTotalAttempts').textContent = localStorage.getItem('iq6_attempts') || '0';
+
+    const tbody = document.getElementById('ownerUsersTable');
+    tbody.innerHTML = users.length ? users.map(u => `
+      <tr>
+        <td>${sanitize(u.name)}</td>
+        <td>${sanitize(u.email)}</td>
+        <td>${sanitize(u.gov)}</td>
+        <td>${u.logins || 1}</td>
+        <td>${u.bestScore || 0}%</td>
+      </tr>
+    `).join('') : `<tr><td colspan="5" style="color:var(--muted);">لا يوجد طلاب مسجلون بعد.</td></tr>`;
+  }
+
+  function closeOwnerPanel() {
+    document.getElementById('ownerDashboard').style.display = 'none';
+  }
+
+  async function saveOwnerSettings() {
+    if (!isCurrentUserOwner()) return;
+    const title = document.getElementById('cfgTitle').value.trim() || 'وزاريات السادس العلمي';
+    const newPin = document.getElementById('cfgNewPin').value.trim();
+    const cfg = getPlatformConfig();
+    cfg.title = title;
+    if (newPin) {
+      if (newPin.length < 4) {
+        alert('يجب أن يكون الرمز الجديد 4 أحرف أو أرقام على الأقل.');
+        return;
+      }
+      cfg.pinHash = await sha256(newPin);
+      document.getElementById('cfgNewPin').value = '';
+    }
+    localStorage.setItem('iq6_config', JSON.stringify(cfg));
+    refreshAccountUI();
+    alert('تم حفظ إعدادات المنصة وتحديث الرمز السري بنجاح.');
+  }
+
+  function addQuestionByOwner() {
+    if (!isCurrentUserOwner()) return;
+    const subject = document.getElementById('newQSub').value;
+    const year = parseInt(document.getElementById('newQYear').value, 10) || 2026;
+    const round = document.getElementById('newQRound').value;
+    const text = document.getElementById('newQText').value.trim();
+    const answer = document.getElementById('newQAns').value.trim();
+    const optsRaw = document.getElementById('newQOpts').value.trim();
+    const correct = Math.max(0, Math.min(3, (parseInt(document.getElementById('newQCorrect').value, 10) || 1) - 1));
+
+    if (!text || !answer) {
+      alert('يرجى إدخال نص السؤال والجواب النموذجي.');
+      return;
+    }
+
+    const options = optsRaw ? optsRaw.split('|').map(x => x.trim()).filter(Boolean) : [answer, "إجابة بديلة 1", "إجابة بديلة 2", "إجابة بديلة 3"];
+    const qs = getQuestions();
+    qs.unshift({
+      id: Date.now(),
+      subject,
+      year,
+      round,
+      text,
+      answer,
+      options,
+      correct: correct < options.length ? correct : 0
+    });
+    localStorage.setItem('iq6_questions', JSON.stringify(qs));
+
+    document.getElementById('newQText').value = '';
+    document.getElementById('newQAns').value = '';
+    document.getElementById('newQOpts').value = '';
+    updateStats();
+    alert('تم نشر السؤال الوزاري الجديد بنجاح.');
+  }
+
+  function updateStats() {
+    document.getElementById('statQuestions').textContent = getQuestions().length;
+    document.getElementById('statMyBest').textContent = (localStorage.getItem('iq6_best_score') || '0') + '%';
+  }
+
+  initSelectors();
+  refreshAccountUI();
+  updateStats();
+  renderQuestions();
+</script>
+</body>
+</html>
